@@ -1,9 +1,9 @@
 
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { Router } from '@angular/router';
+import { RouterLink, Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 @Component({
   selector: 'app-sign-up',
   standalone: true,
@@ -13,11 +13,16 @@ import { Router } from '@angular/router';
 })
 export class SignUpComponent {
 
-  
-
-  isSignUpTab: boolean = true; // Always true for Sign Up page
+  isSignUpTab: boolean = true;
   userType: string = 'student';
   showPassword: boolean = false;
+  errorMessage: string = '';
+  isLoading: boolean = false;
+
+  private http = inject(HttpClient);
+  private router = inject(Router);
+
+  private readonly emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   student = {
     firstName: '',
@@ -27,14 +32,23 @@ export class SignUpComponent {
   };
 
   alumni = {
-    fullName: '',
+    firstName: '',
+    lastName: '',
     graduationYear: null as number | null,
     email: '',
-    id: '',
-    department: '',
-    password: ''
+    password: '',
+    speciality: ''
   };
-  router: any;
+
+  recruiter = {
+    firstName: '',
+    lastName: '',
+    email: '',
+    password: '',
+    companyName: '',
+    sector: '',
+    location: ''
+  };
 
   selectUserType(type: string): void {
     this.userType = type;
@@ -44,18 +58,56 @@ export class SignUpComponent {
     this.showPassword = !this.showPassword;
   }
 
-  onSubmit(): void {
-    if (this.userType === 'student') {
-      console.log('Student Sign Up:', this.student);
-      console.log('Navigating to /profile');
-      this.router.navigate(['/profile'], { state: { user: this.student, userType: this.userType } });
-    } else {
-      console.log('Alumni Sign Up:', this.alumni);
-      // Navigate to Profile page, passing the alumni data
-      console.log('Navigating to /profile');
-      this.router.navigate(['/profile'], { state: { user: this.alumni, userType: this.userType } });
-    // Optionally, navigate back to homepage or show a success message
+  private validate(): boolean {
+    let data: { email: string; password: string; firstName: string; lastName: string };
+    if (this.userType === 'student') data = this.student;
+    else if (this.userType === 'alumni') data = this.alumni;
+    else data = this.recruiter;
+
+    if (!data.firstName.trim() || !data.lastName.trim() || !data.email.trim() || !data.password) {
+      this.errorMessage = 'Veuillez remplir tous les champs obligatoires.';
+      return false;
+    }
+    if (!this.emailPattern.test(data.email.trim())) {
+      this.errorMessage = 'Veuillez saisir une adresse email valide.';
+      return false;
+    }
+    if (data.password.length < 6) {
+      this.errorMessage = 'Le mot de passe doit contenir au moins 6 caractères.';
+      return false;
+    }
+    return true;
   }
 
-  
-}}
+  onSubmit(): void {
+    this.errorMessage = '';
+    if (!this.validate()) return;
+
+    this.isLoading = true;
+
+    let signupData: Record<string, unknown>;
+    let endpoint: string;
+
+    if (this.userType === 'student') {
+      signupData = this.student;
+      endpoint = '/api/students/signup';
+    } else if (this.userType === 'alumni') {
+      signupData = this.alumni;
+      endpoint = '/api/alumni/signup';
+    } else {
+      signupData = this.recruiter;
+      endpoint = '/api/recruiters/signup';
+    }
+
+    this.http.post(endpoint, signupData).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.router.navigate(['/login']);
+      },
+      error: (err) => {
+        this.isLoading = false;
+        this.errorMessage = typeof err?.error === 'string' ? err.error : (err?.error?.userMessage || "Erreur lors de l'inscription. Veuillez réessayer.");
+      }
+    });
+  }
+}

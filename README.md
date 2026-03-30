@@ -48,6 +48,60 @@ ng test
 
 For end-to-end (e2e) testing, run:
 
+---
+
+## AI Interview Simulator Backend
+
+This workspace includes a lightweight Node.js backend that proxies requests to
+an LLM (e.g. OpenAI GPT-4). It is used by the AI simulator page to generate
+questions and evaluate answers.
+
+### Configuration
+
+1. Install the backend dependencies in the `backend` folder:
+   ```bash
+   cd backend
+   npm install express node-fetch
+   ```
+2. Set your OpenAI API key in the environment:
+   ```bash
+   export OPENAI_API_KEY=YOUR_KEY_HERE
+   # on Windows PowerShell: setx OPENAI_API_KEY "YOUR_KEY_HERE"
+   ```
+3. Launch the backend:
+   ```bash
+   npm run backend
+   ```
+   The server listens by default on port 3001.
+
+Alternative (dev): use a local `.env` file inside `backend` (do not commit it).
+1. Copy `backend/.env.example` to `backend/.env` and paste your key there:
+   ```bash
+   cp backend/.env.example backend/.env
+   # edit backend/.env and set OPENAI_API_KEY
+   ```
+   On Windows PowerShell use `Copy-Item backend\.env.example backend\.env` then edit the file.
+2. Start the backend as before: `npm run backend`.
+
+### Running the frontend with proxy
+
+The Angular dev server is configured (`proxy.conf.json`) to forward `/api`
+requests to the backend. Start the frontend with:
+
+```bash
+npm start
+```
+
+Then navigate to `http://localhost:4200/` and click **Simulateur IA**. The
+application will use the backend to fetch AI-generated questions when
+`AiApiService.useRemote` is set to `true` in the source code.
+
+### Production
+
+Build the Angular app (`npm run build`) and deploy the backend separately. Make
+sure the backend URL is configured via `AiApiService.baseUrl`.
+
+
 ```bash
 ng e2e
 ```
@@ -57,3 +111,19 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+---
+
+### Module événements
+
+Le projet inclut désormais un module `events` qui fournit :
+
+* `EventService` (stockage en local ou mémoire)
+* Interface `Event` et type `EventType`
+* Composants standalone :
+  * `EventsListComponent` (liste/grille, filtres, recherche)
+  * `EventDetailComponent` (page de détails et inscription)
+  * `EventCreateComponent` (formulaire de création d'événement)
+
+Les routes suivantes sont exposées : `/events`, `/events/create`, `/events/:id`.
+

@@ -1,33 +1,42 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { RouterLink } from '@angular/router';
+import { CommonModule } from '@angular/common';
 
 @Component({
   standalone: true,
   selector: 'app-homepage',
-  imports: [RouterLink],
+  imports: [RouterLink, CommonModule],
   templateUrl: './homepage.component.html',
   styleUrls: ['./homepage.component.css']
 })
 export class HomepageComponent {
-  constructor(private router: Router) {}
-  // Navigation to Sign Up page
+  isScrolled = false;
+  mobileMenuOpen = false;
+
+  private router = inject(Router);
+
+  @HostListener('window:scroll')
+  onWindowScroll() {
+    this.isScrolled = window.scrollY > 50;
+  }
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
   navigateToSignUp(): void {
     this.router.navigate(['/sign-up']);
   }
 
-  // Navigation to Log In page
   navigateToLogin(): void {
     this.router.navigate(['/login']);
   }
 
-
-  // Navigation vers Join Us
   navigateToJoinUs() {
-    this.router.navigate(['/join-us']);
+    this.router.navigate(['/sign-up']);
   }
 
-  // Navigation vers Terms
   navigateToTerms() {
     this.router.navigate(['/terms']);
   }
