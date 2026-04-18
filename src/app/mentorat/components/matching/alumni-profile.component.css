@@ -28,6 +28,7 @@
   font-size: 3rem;
   font-weight: 800;
   box-shadow: 0 10px 20px rgba(74, 144, 226, 0.3);
+  overflow: hidden;
 }
 
 .profile-info h1 {

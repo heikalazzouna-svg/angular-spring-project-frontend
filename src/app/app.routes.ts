@@ -7,6 +7,8 @@ export const routes: Routes = [
     { path: 'terms', loadComponent: () => import('./terms/terms.component').then(m => m.TermsComponent) },
     { path: 'join-us', loadComponent: () => import('./join-us/join-us.component').then(m => m.JoinUsComponent) },
     { path: 'sign-up', loadComponent: () => import('./signup/signup.component').then(m => m.SignUpComponent) },
+    { path: 'check-email', loadComponent: () => import('./check-email/check-email.component').then(m => m.CheckEmailComponent) },
+    { path: 'verify-email', loadComponent: () => import('./verify-email/verify-email.component').then(m => m.VerifyEmailComponent) },
     { path: 'login', loadComponent: () => import('./login/login.component').then(m => m.LoginComponent) },
     { path: 'profile', loadComponent: () => import('./profile/profile.component').then(m => m.ProfileComponent) },
     { path: 'events', loadComponent: () => import('./events/events-list/events-list.component').then(m => m.EventsListComponent) },

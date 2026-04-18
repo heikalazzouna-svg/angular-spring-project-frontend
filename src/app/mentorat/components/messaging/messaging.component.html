@@ -25,7 +25,10 @@
           class="conversation-item"
           [class.active]="activeConversation()?.conversationId === conv.conversationId"
           (click)="selectConversation(conv)">
-          <div class="conv-avatar">{{ getInitials(conv.otherUser) }}</div>
+          <div class="conv-avatar">
+            <img *ngIf="conv.otherUser.avatarUrl" [src]="conv.otherUser.avatarUrl" [alt]="conv.otherUser.firstName" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />
+            <span *ngIf="!conv.otherUser.avatarUrl">{{ getInitials(conv.otherUser) }}</span>
+          </div>
           <div class="conv-info">
             <div class="conv-top-row">
               <span class="conv-name">{{ conv.otherUser.firstName }} {{ conv.otherUser.lastName }}</span>
@@ -61,7 +64,10 @@
     @if (activeConversation()) {
       <div class="chat-header">
         <div class="chat-header-info">
-          <div class="header-avatar">{{ getInitials(activeConversation()!.otherUser) }}</div>
+          <div class="header-avatar">
+            <img *ngIf="activeConversation()!.otherUser.avatarUrl" [src]="activeConversation()!.otherUser.avatarUrl" [alt]="activeConversation()!.otherUser.firstName" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />
+            <span *ngIf="!activeConversation()!.otherUser.avatarUrl">{{ getInitials(activeConversation()!.otherUser) }}</span>
+          </div>
           <div>
             <h3>{{ activeConversation()!.otherUser.firstName }} {{ activeConversation()!.otherUser.lastName }}</h3>
             @if (typingUser()) {

@@ -17,6 +17,7 @@ export interface AlumniEntry {
   willingToRefer: boolean;
   openToCareerAdvice: boolean;
   expertise: string;
+  avatarUrl?: string;
 }
 
 @Injectable({ providedIn: 'root' })

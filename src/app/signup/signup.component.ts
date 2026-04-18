@@ -102,11 +102,19 @@ export class SignUpComponent {
     this.http.post(endpoint, signupData).subscribe({
       next: () => {
         this.isLoading = false;
-        this.router.navigate(['/login']);
+        this.router.navigate(['/check-email']);
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = typeof err?.error === 'string' ? err.error : (err?.error?.userMessage || "Erreur lors de l'inscription. Veuillez réessayer.");
+        if (typeof err?.error === 'string' && err.error.trim().length > 0) {
+          this.errorMessage = err.error;
+        } else if (err?.error?.message) {
+          this.errorMessage = err.error.message;
+        } else if (err?.status === 0) {
+          this.errorMessage = "Impossible de contacter le serveur. Vérifiez votre connexion.";
+        } else {
+          this.errorMessage = "Erreur serveur. Veuillez réessayer plus tard.";
+        }
       }
     });
   }

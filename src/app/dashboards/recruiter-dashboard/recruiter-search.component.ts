@@ -1,6 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../shared/services/auth.service';
 import { User } from '../../shared/models/user.model';
 
@@ -35,15 +36,22 @@ import { User } from '../../shared/models/user.model';
       </div>
     </div>
 
+    <!-- Loading -->
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="loading-spinner"></div>
+      <p>Chargement des profils...</p>
+    </div>
+
     <!-- Results -->
-    <div class="results-info">
+    <div class="results-info" *ngIf="!isLoading">
       <span>{{ filteredTalents.length }} profils trouvés</span>
     </div>
 
-    <div class="talents-grid">
+    <div class="talents-grid" *ngIf="!isLoading">
       <div class="talent-card" *ngFor="let talent of filteredTalents">
         <div class="talent-avatar" [ngClass]="talent.type">
-          {{ talent.firstName.charAt(0) }}{{ talent.lastName.charAt(0) }}
+          <img *ngIf="talent.avatarUrl" [src]="talent.avatarUrl" [alt]="talent.firstName" class="talent-avatar-img" />
+          <span *ngIf="!talent.avatarUrl">{{ talent.firstName.charAt(0) }}{{ talent.lastName.charAt(0) }}</span>
         </div>
         <div class="talent-info">
           <h3>{{ talent.firstName }} {{ talent.lastName }}</h3>
@@ -61,7 +69,7 @@ import { User } from '../../shared/models/user.model';
       </div>
     </div>
 
-    <div class="empty-state" *ngIf="filteredTalents.length === 0">
+    <div class="empty-state" *ngIf="!isLoading && filteredTalents.length === 0">
       <i class="fas fa-search"></i>
       <h3>Aucun profil trouvé</h3>
       <p>Essayez de modifier vos critères de recherche.</p>
@@ -75,7 +83,8 @@ import { User } from '../../shared/models/user.model';
         <!-- Profile Header -->
         <div class="profile-header">
           <div class="profile-avatar-lg" [ngClass]="selectedProfile.type">
-            {{ selectedProfile.firstName.charAt(0) }}{{ selectedProfile.lastName.charAt(0) }}
+            <img *ngIf="selectedProfile.avatarUrl" [src]="selectedProfile.avatarUrl" [alt]="selectedProfile.firstName" class="talent-avatar-img" />
+            <span *ngIf="!selectedProfile.avatarUrl">{{ selectedProfile.firstName.charAt(0) }}{{ selectedProfile.lastName.charAt(0) }}</span>
           </div>
           <div class="profile-header-info">
             <h2>{{ selectedProfile.firstName }} {{ selectedProfile.lastName }}</h2>
@@ -86,13 +95,11 @@ import { User } from '../../shared/models/user.model';
 
         <!-- Profile Body -->
         <div class="profile-body">
-          <!-- About -->
           <div class="profile-section">
             <h3><i class="fas fa-user-circle"></i> À propos</h3>
             <p class="profile-bio">{{ selectedProfile.bio }}</p>
           </div>
 
-          <!-- Info Grid -->
           <div class="profile-info-grid">
             <div class="info-item" *ngIf="selectedProfile.email">
               <i class="fas fa-envelope"></i>
@@ -112,7 +119,6 @@ import { User } from '../../shared/models/user.model';
             </div>
           </div>
 
-          <!-- Skills -->
           <div class="profile-section">
             <h3><i class="fas fa-code"></i> Compétences</h3>
             <div class="profile-skills">
@@ -120,7 +126,6 @@ import { User } from '../../shared/models/user.model';
             </div>
           </div>
 
-          <!-- Experience -->
           <div class="profile-section" *ngIf="selectedProfile.experiences?.length">
             <h3><i class="fas fa-briefcase"></i> Expérience</h3>
             <div class="experience-list">
@@ -135,7 +140,6 @@ import { User } from '../../shared/models/user.model';
             </div>
           </div>
 
-          <!-- Languages -->
           <div class="profile-section" *ngIf="selectedProfile.languages?.length">
             <h3><i class="fas fa-globe"></i> Langues</h3>
             <div class="languages-list">
@@ -144,7 +148,6 @@ import { User } from '../../shared/models/user.model';
           </div>
         </div>
 
-        <!-- Profile Footer Actions -->
         <div class="profile-footer">
           <button class="btn-primary-md" (click)="closeProfile(); openContact(selectedProfile)">
             <i class="fas fa-envelope"></i> Contacter ce profil
@@ -163,7 +166,8 @@ import { User } from '../../shared/models/user.model';
 
         <div class="contact-header">
           <div class="contact-avatar" [ngClass]="contactTarget.type">
-            {{ contactTarget.firstName.charAt(0) }}{{ contactTarget.lastName.charAt(0) }}
+            <img *ngIf="contactTarget.avatarUrl" [src]="contactTarget.avatarUrl" [alt]="contactTarget.firstName" class="talent-avatar-img" />
+            <span *ngIf="!contactTarget.avatarUrl">{{ contactTarget.firstName.charAt(0) }}{{ contactTarget.lastName.charAt(0) }}</span>
           </div>
           <div>
             <h2>Contacter {{ contactTarget.firstName }} {{ contactTarget.lastName }}</h2>
@@ -171,7 +175,6 @@ import { User } from '../../shared/models/user.model';
           </div>
         </div>
 
-        <!-- Contact Options -->
         <div class="contact-options">
           <a [href]="getMailtoLink(contactTarget)" class="contact-option email-option">
             <div class="option-icon email"><i class="fas fa-envelope"></i></div>
@@ -201,7 +204,6 @@ import { User } from '../../shared/models/user.model';
           </a>
         </div>
 
-        <!-- Quick Email Form -->
         <div class="quick-email-section">
           <h3><i class="fas fa-paper-plane"></i> Message rapide par email</h3>
           <div class="email-form">
@@ -239,14 +241,19 @@ import { User } from '../../shared/models/user.model';
     .filters select { border: 1px solid #e8ecf1; border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; outline: none; font-family: 'Inter', sans-serif; background: #fff; cursor: pointer; min-width: 180px; }
     .filters select:focus { border-color: #6C5CE7; }
 
+    .loading-state { text-align: center; padding: 60px 20px; color: #636e72; }
+    .loading-spinner { width: 40px; height: 40px; border: 4px solid #e8ecf1; border-top-color: #6C5CE7; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
     .results-info { margin-bottom: 16px; font-size: 0.85rem; color: #636e72; font-weight: 600; }
 
     .talents-grid { display: grid; gap: 16px; }
     .talent-card { background: #fff; border: 1px solid #e8ecf1; border-radius: 16px; padding: 20px; display: flex; align-items: center; gap: 20px; transition: box-shadow 0.2s; }
     .talent-card:hover { box-shadow: 0 4px 20px rgba(108, 92, 231, 0.08); }
-    .talent-avatar { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #fff; flex-shrink: 0; }
+    .talent-avatar { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; color: #fff; flex-shrink: 0; overflow: hidden; }
     .talent-avatar.alumni { background: linear-gradient(135deg, #6C5CE7, #a29bfe); }
     .talent-avatar.etudiant { background: linear-gradient(135deg, #00b894, #55efc4); }
+    .talent-avatar-img { width: 100%; height: 100%; object-fit: cover; }
     .talent-info { flex: 1; }
     .talent-info h3 { font-size: 1.05rem; font-weight: 700; color: #2d3436; margin: 0 0 4px; }
     .talent-role { font-size: 0.8rem; color: #6C5CE7; font-weight: 600; margin: 0 0 6px; }
@@ -265,7 +272,6 @@ import { User } from '../../shared/models/user.model';
     .empty-state h3 { color: #2d3436; margin: 0 0 8px; }
     .empty-state p { margin: 0; }
 
-    /* ========== MODAL ========== */
     .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); z-index: 1000; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.2s ease; }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
@@ -273,9 +279,8 @@ import { User } from '../../shared/models/user.model';
     .modal-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%; border: none; background: #f5f6fa; color: #636e72; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: all 0.2s; z-index: 10; }
     .modal-close:hover { background: #e8ecf1; color: #2d3436; }
 
-    /* ========== PROFILE MODAL ========== */
     .profile-header { display: flex; align-items: center; gap: 20px; padding: 32px 32px 24px; border-bottom: 1px solid #f0f0f5; }
-    .profile-avatar-lg { width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.6rem; color: #fff; flex-shrink: 0; }
+    .profile-avatar-lg { width: 80px; height: 80px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.6rem; color: #fff; flex-shrink: 0; overflow: hidden; }
     .profile-avatar-lg.alumni { background: linear-gradient(135deg, #6C5CE7, #a29bfe); }
     .profile-avatar-lg.etudiant { background: linear-gradient(135deg, #00b894, #55efc4); }
     .profile-header-info h2 { font-size: 1.4rem; font-weight: 800; color: #2d3436; margin: 0 0 6px; }
@@ -316,9 +321,8 @@ import { User } from '../../shared/models/user.model';
     .btn-linkedin { background: #0A66C2; color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; text-decoration: none; transition: background 0.2s; }
     .btn-linkedin:hover { background: #004182; }
 
-    /* ========== CONTACT MODAL ========== */
     .contact-header { display: flex; align-items: center; gap: 16px; padding: 28px 32px 20px; }
-    .contact-avatar { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; color: #fff; flex-shrink: 0; }
+    .contact-avatar { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; color: #fff; flex-shrink: 0; overflow: hidden; }
     .contact-avatar.alumni { background: linear-gradient(135deg, #6C5CE7, #a29bfe); }
     .contact-avatar.etudiant { background: linear-gradient(135deg, #00b894, #55efc4); }
     .contact-header h2 { font-size: 1.15rem; font-weight: 800; color: #2d3436; margin: 0 0 2px; }
@@ -346,7 +350,6 @@ import { User } from '../../shared/models/user.model';
     .btn-send { background: #6C5CE7; color: #fff; border: none; padding: 10px 24px; border-radius: 10px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 0.85rem; transition: background 0.2s; width: 100%; justify-content: center; }
     .btn-send:hover { background: #5a4bd1; }
 
-    /* ========== TOAST ========== */
     .toast { position: fixed; bottom: 30px; right: 30px; background: #00b894; color: #fff; padding: 14px 24px; border-radius: 12px; font-weight: 600; font-size: 0.88rem; display: flex; align-items: center; gap: 10px; z-index: 2000; animation: toastIn 0.3s ease; box-shadow: 0 8px 24px rgba(0,184,148,0.3); }
     @keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
   `]
@@ -356,7 +359,8 @@ export class RecruiterSearchComponent implements OnInit {
   searchQuery = '';
   filterType = '';
   filterSkill = '';
-  allSkills = ['Angular', 'Spring Boot', 'Python', 'Java', 'React', 'Docker', 'AWS', 'SQL', 'Machine Learning', 'Node.js'];
+  allSkills: string[] = [];
+  isLoading = false;
 
   talents: any[] = [];
   filteredTalents: any[] = [];
@@ -369,151 +373,58 @@ export class RecruiterSearchComponent implements OnInit {
   toastMessage = '';
 
   private authService = inject(AuthService);
+  private http = inject(HttpClient);
 
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
-    this.loadSampleTalents();
-    this.filteredTalents = [...this.talents];
+    this.loadTalentsFromApi();
   }
 
-  loadSampleTalents() {
-    this.talents = [
-      {
-        firstName: 'Ahmed', lastName: 'Ben Salah', type: 'alumni',
-        formation: 'Génie Logiciel 2023', location: 'Tunis',
-        skills: ['Angular', 'Spring Boot', 'Docker', 'TypeScript'],
-        email: 'ahmed.bensalah@enicarthage.tn', phone: '+216 55 123 456',
-        headline: 'Développeur Full Stack | Passionné par le Cloud',
-        bio: 'Diplômé en Génie Logiciel, passionné par le développement web et les architectures cloud. 2 ans d\'expérience en développement Angular et Spring Boot.',
-        linkedin: 'https://linkedin.com/in/ahmed-bensalah',
-        experiences: [
-          { title: 'Développeur Full Stack', company: 'TechCorp Tunisie', period: 'Juin 2023 - Présent' },
-          { title: 'Stagiaire Développeur', company: 'Sofrecom', period: 'Fév 2023 - Mai 2023' }
-        ],
-        languages: ['Français', 'Arabe', 'Anglais']
+  loadTalentsFromApi() {
+    this.isLoading = true;
+    this.http.get<any[]>('/api/alumni/directory').subscribe({
+      next: (alumni) => {
+        this.talents = alumni.map(a => ({
+          ...a,
+          type: 'alumni',
+          formation: a.speciality ? `${a.speciality} ${a.graduationYear || ''}` : (a.graduationYear ? `Promotion ${a.graduationYear}` : ''),
+          location: a.sector || '',
+          skills: a.skills || [],
+          headline: a.currentJob ? `${a.currentJob}${a.currentCompany ? ' — ' + a.currentCompany : ''}` : '',
+          bio: a.expertise || `Alumni diplômé(e) d'ENICarthage.`,
+          avatarUrl: a.avatarUrl || null
+        }));
+
+        // Extract unique skills for the filter dropdown
+        const skillSet = new Set<string>();
+        this.talents.forEach(t => t.skills?.forEach((s: string) => skillSet.add(s)));
+        this.allSkills = [...skillSet].sort();
+
+        this.filteredTalents = [...this.talents];
+        this.isLoading = false;
       },
-      {
-        firstName: 'Fatma', lastName: 'Trabelsi', type: 'alumni',
-        formation: 'Génie Logiciel 2022', location: 'Sfax',
-        skills: ['React', 'Node.js', 'AWS', 'MongoDB'],
-        email: 'fatma.trabelsi@enicarthage.tn', phone: '+216 98 765 432',
-        headline: 'Ingénieure Cloud & DevOps',
-        bio: 'Spécialisée en architectures cloud et DevOps. Certifiée AWS Solutions Architect. Expérience en microservices et CI/CD.',
-        linkedin: 'https://linkedin.com/in/fatma-trabelsi',
-        experiences: [
-          { title: 'Cloud Engineer', company: 'Vermeg', period: 'Sept 2022 - Présent' },
-          { title: 'Stage DevOps', company: 'Orange Tunisia', period: 'Mars 2022 - Août 2022' }
-        ],
-        languages: ['Français', 'Arabe', 'Anglais', 'Allemand']
-      },
-      {
-        firstName: 'Mohamed', lastName: 'Gharbi', type: 'etudiant',
-        formation: '3ème année GL', location: 'Bizerte',
-        skills: ['Java', 'Spring Boot', 'SQL', 'Git'],
-        email: 'mohamed.gharbi@etud.enicarthage.tn', phone: '+216 52 111 222',
-        headline: 'Étudiant en Génie Logiciel | À la recherche d\'un PFE',
-        bio: 'Étudiant en 3ème année GL à l\'ENICarthage, motivé et rigoureux. Recherche un stage PFE en développement Java/Spring.',
-        experiences: [
-          { title: 'Stage d\'été Développeur Java', company: 'Telnet', period: 'Juil 2025 - Août 2025' }
-        ],
-        languages: ['Français', 'Arabe', 'Anglais']
-      },
-      {
-        firstName: 'Yasmine', lastName: 'Bouazizi', type: 'alumni',
-        formation: 'Data Science 2023', location: 'Tunis',
-        skills: ['Python', 'Machine Learning', 'SQL', 'TensorFlow', 'Power BI'],
-        email: 'yasmine.bouazizi@enicarthage.tn', phone: '+216 54 333 444',
-        headline: 'Data Scientist | IA & Machine Learning',
-        bio: 'Passionnée par l\'intelligence artificielle et l\'analyse de données. Expérience en modèles prédictifs et NLP. Certifiée Google TensorFlow Developer.',
-        linkedin: 'https://linkedin.com/in/yasmine-bouazizi',
-        experiences: [
-          { title: 'Data Scientist', company: 'InstaDeep', period: 'Oct 2023 - Présent' },
-          { title: 'Stagiaire ML Engineer', company: 'BIAT', period: 'Avr 2023 - Sept 2023' }
-        ],
-        languages: ['Français', 'Arabe', 'Anglais']
-      },
-      {
-        firstName: 'Karim', lastName: 'Hammami', type: 'etudiant',
-        formation: '2ème année GL', location: 'Nabeul',
-        skills: ['Angular', 'Java', 'SQL', 'HTML/CSS'],
-        email: 'karim.hammami@etud.enicarthage.tn',
-        headline: 'Étudiant développeur web',
-        bio: 'Étudiant en 2ème année GL, passionné par le développement frontend et la conception UI/UX. Toujours prêt à apprendre.',
-        experiences: [
-          { title: 'Projet académique e-commerce', company: 'ENICarthage', period: '2025' }
-        ],
-        languages: ['Français', 'Arabe', 'Anglais']
-      },
-      {
-        firstName: 'Sarra', lastName: 'Mejri', type: 'alumni',
-        formation: 'Génie Logiciel 2021', location: 'Sousse',
-        skills: ['React', 'AWS', 'Docker', 'Kubernetes'],
-        email: 'sarra.mejri@enicarthage.tn', phone: '+216 22 555 666',
-        headline: 'Senior Software Engineer | AWS Certified',
-        bio: 'Ingénieure logiciel avec 4+ ans d\'expérience en développement et déploiement d\'applications distribuées. Certifiée AWS DevOps Professional.',
-        linkedin: 'https://linkedin.com/in/sarra-mejri',
-        experiences: [
-          { title: 'Senior Developer', company: 'Talan Tunisia', period: 'Jan 2023 - Présent' },
-          { title: 'Software Engineer', company: 'Linedata', period: 'Sept 2021 - Déc 2022' }
-        ],
-        languages: ['Français', 'Arabe', 'Anglais']
-      },
-      {
-        firstName: 'Amine', lastName: 'Khelifi', type: 'etudiant',
-        formation: '3ème année DS', location: 'Tunis',
-        skills: ['Python', 'Machine Learning', 'Docker', 'Spark'],
-        email: 'amine.khelifi@etud.enicarthage.tn', phone: '+216 56 777 888',
-        headline: 'Étudiant Data Science | Big Data',
-        bio: 'Étudiant passionné par le Big Data et le Machine Learning. Compétent en Python, Spark et outils de data engineering.',
-        experiences: [
-          { title: 'Stage Data Engineer', company: 'Attijari Bank', period: 'Juil 2025 - Août 2025' }
-        ],
-        languages: ['Français', 'Arabe', 'Anglais']
-      },
-      {
-        firstName: 'Nour', lastName: 'Chaabane', type: 'alumni',
-        formation: 'Cybersécurité 2022', location: 'Tunis',
-        skills: ['Python', 'AWS', 'Docker', 'Pentesting', 'Wireshark'],
-        email: 'nour.chaabane@enicarthage.tn', phone: '+216 99 888 777',
-        headline: 'Analyste Cybersécurité | CEH Certified',
-        bio: 'Spécialisée en cybersécurité et tests d\'intrusion. Certifiée CEH. Expérience en audit de sécurité et réponse aux incidents.',
-        linkedin: 'https://linkedin.com/in/nour-chaabane',
-        experiences: [
-          { title: 'Security Analyst', company: 'CERT Tunisie', period: 'Mars 2023 - Présent' },
-          { title: 'Stagiaire Sécurité', company: 'Tunisie Telecom', period: 'Juin 2022 - Fév 2023' }
-        ],
-        languages: ['Français', 'Arabe', 'Anglais', 'Espagnol']
+      error: () => {
+        this.talents = [];
+        this.filteredTalents = [];
+        this.isLoading = false;
       }
-    ];
+    });
   }
 
   filterTalents() {
     this.filteredTalents = this.talents.filter(t => {
       const matchesQuery = !this.searchQuery ||
-        `${t.firstName} ${t.lastName} ${t.formation} ${t.skills.join(' ')}`.toLowerCase().includes(this.searchQuery.toLowerCase());
+        `${t.firstName} ${t.lastName} ${t.formation} ${(t.skills || []).join(' ')}`.toLowerCase().includes(this.searchQuery.toLowerCase());
       const matchesType = !this.filterType || t.type === this.filterType;
-      const matchesSkill = !this.filterSkill || t.skills.includes(this.filterSkill);
+      const matchesSkill = !this.filterSkill || (t.skills || []).includes(this.filterSkill);
       return matchesQuery && matchesType && matchesSkill;
     });
   }
 
-  openProfile(talent: any) {
-    this.selectedProfile = talent;
-  }
-
-  closeProfile() {
-    this.selectedProfile = null;
-  }
-
-  openContact(talent: any) {
-    this.contactTarget = talent;
-    this.emailSubject = '';
-    this.emailBody = '';
-  }
-
-  closeContact() {
-    this.contactTarget = null;
-  }
+  openProfile(talent: any) { this.selectedProfile = talent; }
+  closeProfile() { this.selectedProfile = null; }
+  openContact(talent: any) { this.contactTarget = talent; this.emailSubject = ''; this.emailBody = ''; }
+  closeContact() { this.contactTarget = null; }
 
   getMailtoLink(talent: any): string {
     const subject = encodeURIComponent(this.emailSubject || 'Prise de contact via AlumniEngine');

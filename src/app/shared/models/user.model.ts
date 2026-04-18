@@ -12,5 +12,6 @@ export interface User {
   sector?: string;
   location?: string;
   resumeUrl?: string;
+  avatarUrl?: string;
   [key: string]: unknown;
 }

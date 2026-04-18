@@ -11,6 +11,7 @@ export interface AlumniAdminSummary {
   graduationYear: number | null;
   speciality: string | null;
   verified: boolean;
+  avatarUrl?: string;
 }
 
 /** Aligné sur StudentAdminSummaryDTO (Spring). */
@@ -21,6 +22,7 @@ export interface StudentAdminSummary {
   email: string;
   speciality: string | null;
   predictedGradYear: number | null;
+  avatarUrl?: string;
 }
 
 export interface AdminUsersListsPayload {

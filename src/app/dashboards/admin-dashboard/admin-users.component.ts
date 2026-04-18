@@ -78,7 +78,10 @@ type AdminTab = 'pending' | 'verified' | 'students';
             <tr *ngFor="let user of pendingAlumni">
               <td>
                 <div class="user-cell">
-                  <div class="avatar">{{ user.firstName.charAt(0) }}</div>
+                  <div class="avatar">
+                    <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" [alt]="user.firstName" class="avatar-img" />
+                    <span *ngIf="!user.avatarUrl">{{ user.firstName.charAt(0) }}</span>
+                  </div>
                   <div class="info">
                     <p class="name">{{ user.firstName }} {{ user.lastName }}</p>
                     <p class="email">{{ user.email }}</p>
@@ -132,7 +135,10 @@ type AdminTab = 'pending' | 'verified' | 'students';
             <tr *ngFor="let user of verifiedAlumni">
               <td>
                 <div class="user-cell">
-                  <div class="avatar verified">{{ user.firstName.charAt(0) }}</div>
+                  <div class="avatar verified">
+                    <img *ngIf="user.avatarUrl" [src]="user.avatarUrl" [alt]="user.firstName" class="avatar-img" />
+                    <span *ngIf="!user.avatarUrl">{{ user.firstName.charAt(0) }}</span>
+                  </div>
                   <div class="info">
                     <p class="name">{{ user.firstName }} {{ user.lastName }}</p>
                     <p class="email">{{ user.email }}</p>
@@ -171,7 +177,10 @@ type AdminTab = 'pending' | 'verified' | 'students';
             <tr *ngFor="let s of students">
               <td>
                 <div class="user-cell">
-                  <div class="avatar student">{{ s.firstName.charAt(0) }}</div>
+                  <div class="avatar student">
+                    <img *ngIf="s.avatarUrl" [src]="s.avatarUrl" [alt]="s.firstName" class="avatar-img" />
+                    <span *ngIf="!s.avatarUrl">{{ s.firstName.charAt(0) }}</span>
+                  </div>
                   <div class="info">
                     <p class="name">{{ s.firstName }} {{ s.lastName }}</p>
                   </div>
@@ -306,6 +315,12 @@ type AdminTab = 'pending' | 'verified' | 'students';
       align-items: center;
       justify-content: center;
       font-weight: bold;
+      overflow: hidden;
+    }
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
     .avatar.verified { background: linear-gradient(135deg, #48BB78, #2f855a); }
     .avatar.student { background: linear-gradient(135deg, #805ad5, #553c9a); }

@@ -18,7 +18,7 @@ export interface ChatMessage {
 
 export interface ConversationSummary {
   conversationId: number;
-  otherUser: { id: number; firstName: string; lastName: string };
+  otherUser: { id: number; firstName: string; lastName: string; avatarUrl?: string };
   lastMessage: string;
   lastMessageAt: string;
   unreadCount: number;

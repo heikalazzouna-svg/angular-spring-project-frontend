@@ -15,6 +15,7 @@ export interface Application {
   message: string;
   status: 'pending' | 'accepted' | 'rejected';
   appliedAt: string;
+  studentAvatarUrl?: string;
 }
 
 @Injectable({ providedIn: 'root' })

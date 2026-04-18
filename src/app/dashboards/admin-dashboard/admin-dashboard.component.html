@@ -37,7 +37,8 @@
     <div class="sidebar-footer">
       <div class="user-info" *ngIf="!isSidebarCollapsed">
         <div class="user-avatar admin">
-          {{ currentUser?.firstName?.charAt(0) }}{{ currentUser?.lastName?.charAt(0) }}
+          <img *ngIf="currentUser?.avatarUrl" [src]="currentUser?.avatarUrl" [alt]="currentUser?.firstName" class="sidebar-avatar-img" />
+          <span *ngIf="!currentUser?.avatarUrl">{{ currentUser?.firstName?.charAt(0) }}{{ currentUser?.lastName?.charAt(0) }}</span>
         </div>
         <div class="user-details">
           <p class="user-name">{{ currentUser?.firstName }} {{ currentUser?.lastName }}</p>
@@ -57,10 +58,10 @@
       <div class="page-title">
         <h2>Administration</h2>
       </div>
-      <div class="header-actions">
-        <button class="action-btn notification"><i class="fas fa-bell"></i></button>
-        <div class="admin-badge">Mode Admin</div>
-      </div>
+      <app-user-menu
+        [user]="currentUser"
+        [notificationCount]="0">
+      </app-user-menu>
     </header>
 
     <section class="content-area">

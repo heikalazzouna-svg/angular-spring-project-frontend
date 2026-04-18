@@ -128,6 +128,7 @@
   font-weight: 700;
   font-size: 0.85rem;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .conv-info {
@@ -237,6 +238,7 @@
   justify-content: center;
   font-weight: 700;
   font-size: 0.8rem;
+  overflow: hidden;
 }
 
 .chat-header-info h3 {

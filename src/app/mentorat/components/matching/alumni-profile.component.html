@@ -3,7 +3,10 @@
     <a [routerLink]="['../matching']" class="btn-text">← Retour à la recherche</a>
   </div>
   <div class="profile-header">
-    <div class="avatar-large">{{ alumni.firstName[0] }}{{ alumni.lastName[0] }}</div>
+    <div class="avatar-large">
+      <img *ngIf="alumni.avatarUrl" [src]="alumni.avatarUrl" [alt]="alumni.firstName" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />
+      <span *ngIf="!alumni.avatarUrl">{{ alumni.firstName[0] }}{{ alumni.lastName[0] }}</span>
+    </div>
     <div class="profile-info">
       <h1>{{ alumni.firstName }} {{ alumni.lastName }}</h1>
       <p class="headline">{{ alumni.currentJob }} chez {{ alumni.currentCompany }}</p>

@@ -80,9 +80,11 @@ export class LoginComponent {
       error: (err) => {
         this.isLoading = false;
         if (err?.status === 400 || err?.status === 401) {
-          this.errorMessage = typeof err?.error === 'string' ? err.error : 'Email ou mot de passe incorrect.';
+          this.errorMessage = typeof err?.error === 'string' && err?.error.trim() !== '' ? err.error : (err?.error?.message || 'Email ou mot de passe incorrect.');
+        } else if (err?.status === 0) {
+          this.errorMessage = "Impossible de contacter le serveur. Vérifiez que le backend est lancé.";
         } else {
-          this.errorMessage = typeof err?.error === 'string' ? err.error : (err?.error?.userMessage || 'Erreur de connexion au serveur. Vérifiez que le backend est lancé.');
+          this.errorMessage = typeof err?.error === 'string' && err?.error.trim() !== '' ? err.error : (err?.error?.message || err?.error?.userMessage || 'Erreur interne du serveur.');
         }
       }
     });

@@ -31,7 +31,10 @@ import { ApplicationService, Application } from '../../shared/services/applicati
     <div class="apps-list" *ngIf="filteredApps.length > 0">
       <div class="app-card" *ngFor="let app of filteredApps" [class.accepted]="app.status === 'accepted'" [class.rejected]="app.status === 'rejected'">
         <div class="app-left">
-          <div class="avatar">{{ app.studentName.charAt(0) }}</div>
+          <div class="avatar">
+            <img *ngIf="app.studentAvatarUrl" [src]="app.studentAvatarUrl" [alt]="app.studentName" class="avatar-img" />
+            <span *ngIf="!app.studentAvatarUrl">{{ app.studentName.charAt(0) }}</span>
+          </div>
           <div class="app-info">
             <div class="student-name">{{ app.studentName }}</div>
             <div class="student-email">{{ app.studentEmail }}</div>
@@ -123,6 +126,10 @@ import { ApplicationService, Application } from '../../shared/services/applicati
       background: linear-gradient(135deg, #6C5CE7, #a29bfe);
       color: #fff; display: flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 1.2rem; flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar-img {
+      width: 100%; height: 100%; object-fit: cover;
     }
 
     .app-info { flex: 1; }

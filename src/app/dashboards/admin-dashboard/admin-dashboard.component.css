@@ -116,6 +116,12 @@
   font-weight: 700;
   font-size: 0.85rem;
   color: #fff;
+  overflow: hidden;
+}
+.sidebar-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .user-avatar.admin {
   background: linear-gradient(135deg, #e17055, #d63031);

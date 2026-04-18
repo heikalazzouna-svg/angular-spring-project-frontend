@@ -157,6 +157,12 @@
   font-weight: 700;
   font-size: 0.85rem;
   color: #fff;
+  overflow: hidden;
+}
+.sidebar-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .user-avatar.alumni {
   background: linear-gradient(135deg, #00B894, #00cec9);

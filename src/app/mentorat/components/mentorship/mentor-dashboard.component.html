@@ -67,7 +67,10 @@
       <h3 class="card-title">{{ req.title }}</h3>
 
       <div class="student-info">
-        <div class="student-avatar">{{ req.student?.firstName?.[0] || 'E' }}</div>
+        <div class="student-avatar">
+          <img *ngIf="req.student?.avatarUrl" [src]="req.student.avatarUrl" [alt]="req.student?.firstName" style="width:100%;height:100%;object-fit:cover;border-radius:inherit" />
+          <span *ngIf="!req.student?.avatarUrl">{{ req.student?.firstName?.[0] || 'E' }}</span>
+        </div>
         <div>
           <p class="student-name">{{ req.student?.firstName }} {{ req.student?.lastName }}</p>
           <p class="student-detail">{{ req.student?.speciality || 'Étudiant' }}</p>
