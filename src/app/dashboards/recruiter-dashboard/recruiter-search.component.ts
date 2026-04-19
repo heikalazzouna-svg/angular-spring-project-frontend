@@ -427,13 +427,13 @@ export class RecruiterSearchComponent implements OnInit {
   closeContact() { this.contactTarget = null; }
 
   getMailtoLink(talent: any): string {
-    const subject = encodeURIComponent(this.emailSubject || 'Prise de contact via AlumniEngine');
+    const subject = encodeURIComponent(this.emailSubject || 'Prise de contact via EduLink');
     const body = encodeURIComponent(this.emailBody || '');
     return `mailto:${talent.email}?subject=${subject}&body=${body}`;
   }
 
   sendEmail(talent: any) {
-    const subject = encodeURIComponent(this.emailSubject || 'Prise de contact via AlumniEngine');
+    const subject = encodeURIComponent(this.emailSubject || 'Prise de contact via EduLink');
     const body = encodeURIComponent(this.emailBody || '');
     window.open(`mailto:${talent.email}?subject=${subject}&body=${body}`, '_self');
     this.showToastMessage('Email prêt à envoyer via votre client de messagerie');
